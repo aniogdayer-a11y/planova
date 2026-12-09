@@ -38,7 +38,7 @@ content_path = "supabase/templates/recovery.html"
 [auth.email.notification.password_changed]
 enabled = true
 subject = "Your Planova password was changed"
-content_path = "templates/password_changed.html"
+content_path = "supabase/templates/password_changed.html"
 
 [functions.planova-api]
 # The function validates every bearer token with auth.getUser(). Keeping the

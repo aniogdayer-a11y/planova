@@ -97,7 +97,7 @@ void main() {
 
     expect(find.text('Feedback'), findsOneWidget);
     expect(
-      find.text('No community feedback yet. Be the first to share.'),
+      find.text('No feedback yet.'),
       findsOneWidget,
     );
 

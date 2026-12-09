@@ -53,6 +53,8 @@
 		<true/>
 	</dict>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a profile photo for your Planova account.</string>
+	<string>Choose a profile photo or a schedule to scan.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of a schedule to plan your day.</string>
 </dict>
 </plist>

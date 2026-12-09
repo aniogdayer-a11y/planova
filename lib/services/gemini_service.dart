@@ -301,7 +301,7 @@ class GeminiService {
       throw const FormatException('Missing tasks');
     }
     final seen = <int>{};
-    return List.generate(rows.length, (i) {
+    final planned = List.generate(rows.length, (i) {
       final row = rows[i];
       if (row is! Map ||
           row['input_index'] is! int ||
@@ -327,7 +327,11 @@ class GeminiService {
           original.durationMinutes != duration) {
         throw const FormatException('Changed task duration');
       }
-      return original.copyWith(durationMinutes: duration, orderIndex: i);
+      return original.copyWith(durationMinutes: duration, orderIndex: index);
     });
+    // Durations come from the model, but the order stays exactly as the user
+    // arranged it so added or scanned tasks never reshuffle the schedule.
+    planned.sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+    return planned;
   }
 }

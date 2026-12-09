@@ -102,7 +102,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                   maxLines: 5,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    hintText: 'Share your thoughts about Planova...',
+                    hintText: 'Your feedback',
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -112,7 +112,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                   onChanged: (value) => setDialogState(() => category = value),
                 ),
                 const SizedBox(height: 16),
-                const Text('Would you recommend Planova to others?'),
+                const Text('Recommend Planova?'),
                 const SizedBox(height: 4),
                 _RecommendationOptions(
                   value: recommendation,
@@ -182,7 +182,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete feedback?'),
         content: const Text(
-          'Are you sure you want to delete this feedback? This action cannot be undone.',
+          'Delete this feedback?',
         ),
         actions: [
           TextButton(
@@ -258,7 +258,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                       maxLines: 6,
                       maxLength: 1000,
                       decoration: const InputDecoration(
-                        hintText: 'Share your thoughts about Planova...',
+                        hintText: 'Your feedback',
                         alignLabelWithHint: true,
                       ),
                     ),
@@ -268,7 +268,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                       onChanged: (value) => setState(() => _category = value),
                     ),
                     const SizedBox(height: 16),
-                    const Text('Would you recommend Planova to others?'),
+                    const Text('Recommend Planova?'),
                     const SizedBox(height: 4),
                     _RecommendationOptions(
                       value: _recommendation,
@@ -341,7 +341,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                 )
               else if (planner.feedbackError != null && items.isEmpty)
                 _FeedbackMessage(
-                  message: 'Community feedback could not be loaded.',
+                  message: 'Could not load feedback.',
                   action: TextButton(
                     onPressed: planner.loadFeedback,
                     child: const Text('Try again'),
@@ -349,7 +349,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                 )
               else if (publicItems.isEmpty)
                 const _FeedbackMessage(
-                  message: 'No community feedback yet. Be the first to share.',
+                  message: 'No feedback yet.',
                 )
               else
                 for (var index = 0; index < publicItems.length; index++) ...[

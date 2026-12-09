@@ -18,7 +18,7 @@ class TasksScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete task?'),
+        title: const Text('Delete?'),
         content: Text(title),
         actions: [
           TextButton(
@@ -63,7 +63,6 @@ class TasksScreen extends StatelessWidget {
                           '${planner.tasksDoneCount} of ${plan.tasks.length} completed',
                         ),
                       ),
-                      Text('${plan.totalFocusMinutes} min focus'),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -141,7 +140,7 @@ class TasksScreen extends StatelessWidget {
                     onPressed: planner.isSyncingCompletions || planner.isSaving
                         ? null
                         : () => _edit(context, planner),
-                    child: const Text('Edit plan'),
+                    child: const Text('Edit'),
                   ),
                 ],
               );
@@ -154,11 +153,9 @@ class TasksScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Schedule',
-                          style: Theme.of(context).textTheme.titleMedium,
+                          '${planner.displayTime(plan.startTime)} - ${planner.displayTime(plan.endTime)}',
                         ),
                       ),
-                      Text('Ends ${planner.displayTime(plan.endTime)}'),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -185,11 +182,12 @@ class TasksScreen extends StatelessWidget {
             if (planner.isLoadingPlan)
               const Center(child: CircularProgressIndicator())
             else if (plan == null) ...[
-              const Text('No plan for this day yet.'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => _edit(context, planner),
-                child: const Text('Add a plan'),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: () => _edit(context, planner),
+                  child: const Text('Plan this day'),
+                ),
               ),
             ] else if (constraints.maxWidth >= 1000)
               Row(

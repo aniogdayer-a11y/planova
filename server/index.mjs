@@ -2,6 +2,7 @@ import { AuthService, openAccountDatabase, loadAuthSecret } from './auth.mjs';
 import { smtpSender } from './mailer.mjs';
 import { PlannerStore } from './planner-store.mjs';
 import { accountRoutes } from './account-routes.mjs';
+import { buildExtractRequest, parseExtracted } from './extract.mjs';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { existsSync, statSync, createReadStream } from 'node:fs';
@@ -126,6 +127,47 @@ export function createPlannerServer({
         return json(200, {candidates: [{finishReason: 'STOP', content: {parts: parts.map(p => ({text: p.text}))}}]});
       } catch {
         if (!res.headersSent) fail(502, 'The planning service is temporarily unavailable.');
+      } finally { active--; }
+      return;
+    }
+    if (pathname === '/api/extract') {
+      const user = auth?.authenticate(req);
+      if (!user) return fail(401, 'Please sign in to scan a schedule.');
+      if (req.method !== 'POST') return fail(405, 'Use POST.');
+      if (!apiKey) return fail(503, 'Scanning is not configured.');
+      if (!req.headers['content-type']?.startsWith('application/json')) return fail(415, 'Use JSON.');
+      const now = Date.now();
+      const rate = rates.get('scan:' + user.id) ?? {start: now, count: 0};
+      if (now - rate.start >= 60_000) { rate.start = now; rate.count = 0; }
+      if (rate.count >= 6 || active >= 4) return fail(429, 'Please try again later.');
+      rate.count++; rates.set('scan:' + user.id, rate);
+      active++;
+      try {
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 11_000_000) { fail(413, 'File too large.'); req.resume(); return; }
+          chunks.push(chunk);
+        }
+        let payload;
+        try { payload = buildExtractRequest(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+        catch { return fail(400, 'Choose a JPG, PNG, WebP or PDF under 7 MB.'); }
+        const response = await fetchImpl(
+          'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+            method: 'POST', headers: {'Content-Type':'application/json','x-goog-api-key': apiKey},
+            body: JSON.stringify(payload), signal: AbortSignal.timeout(45_000),
+          });
+        if (!response.ok) return fail(response.status === 429 ? 429 : 502, 'Could not read that file. Try again.');
+        const data = await response.json();
+        const parts = data.candidates?.[0]?.content?.parts?.filter(p => p.thought !== true && typeof p.text === 'string') ?? [];
+        let extracted;
+        try { extracted = parseExtracted(parts.map(p => p.text).join('')); }
+        catch { return fail(502, 'Could not read that file. Try again.'); }
+        if (!extracted.tasks.length) return fail(422, 'No tasks found. Try a clearer photo.');
+        return json(200, extracted);
+      } catch {
+        if (!res.headersSent) fail(502, 'Could not read that file. Try again.');
       } finally { active--; }
       return;
     }

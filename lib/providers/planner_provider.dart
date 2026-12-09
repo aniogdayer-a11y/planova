@@ -8,6 +8,7 @@ import '../models/schedule_slot_model.dart';
 import '../models/user_profile_model.dart';
 import '../services/database_service.dart';
 import '../services/gemini_service.dart';
+import '../services/scan_service.dart';
 import '../services/scheduler_service.dart';
 import '../services/planner_repository.dart';
 
@@ -333,6 +334,28 @@ class PlannerProvider extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  /// Adds scanned tasks to the draft, skipping titles already present, and
+  /// adopts the scanned start time. Returns how many tasks were added.
+  int addScannedTasks(ScanResult scan) {
+    final names = _draftTasks.map((task) => task.title.toLowerCase()).toSet();
+    final fresh = scan.tasks
+        .where((task) => names.add(task.title.toLowerCase()))
+        .take(SchedulerService.maxTasks - _draftTasks.length)
+        .toList();
+    for (final task in fresh) {
+      _draftTasks.add(
+        TaskModel(
+          title: task.title,
+          durationMinutes: task.durationMinutes,
+          orderIndex: _draftTasks.length,
+        ),
+      );
+    }
+    if (scan.startTime != null) _draftStartTime = scan.startTime!;
+    notifyListeners();
+    return fresh.length;
   }
 
   void removeDraftTask(int index) {

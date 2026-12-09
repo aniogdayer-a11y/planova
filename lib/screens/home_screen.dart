@@ -75,7 +75,7 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _Metric(
-                      label: 'Tasks planned',
+                      label: 'Tasks',
                       value: '${plan?.tasks.length ?? 0}',
                       icon: Icons.checklist,
                     ),
@@ -91,7 +91,7 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: 16),
                   Expanded(
                     child: _Metric(
-                      label: 'Focus time',
+                      label: 'Focus',
                       value: '${plan?.totalFocusMinutes ?? 0} min',
                       icon: Icons.schedule,
                     ),
@@ -114,51 +114,12 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'Your schedule',
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
                         if (planner.isLoadingPlan)
                           const Center(child: CircularProgressIndicator())
                         else if (plan == null)
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(28),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Icon(
-                                    Icons.event_note_outlined,
-                                    size: 32,
-                                    color: AppColors.primary,
-                                  ),
-                                  const SizedBox(height: 20),
-                                  const Text(
-                                    'Nothing planned yet.',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  const Text(
-                                    'Add your tasks and a start time. We will put them into a schedule with room for breaks.',
-                                  ),
-                                  const SizedBox(height: 24),
-                                  OutlinedButton(
-                                    onPressed: () => _plan(context, planner),
-                                    child: const Text('Create a plan'),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Text('No plan'),
                           )
                         else ...[
                           Text(
@@ -187,30 +148,14 @@ class HomeScreen extends StatelessWidget {
               calendar,
               const SizedBox(height: 20),
               planButton,
-              const SizedBox(height: 28),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Your day',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               if (planner.isLoadingPlan)
                 const Center(child: CircularProgressIndicator())
               else if (plan == null)
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Text('No tasks planned.'),
-                  ),
-                )
+                const Text('No plan')
               else ...[
                 Text(
-                  '${planner.tasksDoneCount} of ${plan.tasks.length} tasks done | ${plan.totalFocusMinutes} min focus',
+                  '${planner.tasksDoneCount}/${plan.tasks.length} done',
                 ),
                 const SizedBox(height: 12),
                 Card(
@@ -220,12 +165,12 @@ class HomeScreen extends StatelessWidget {
                       horizontal: 16,
                       vertical: 8,
                     ),
-                    title: Text(next?.title ?? 'All tasks complete'),
-                    subtitle: Text(
-                      next == null
-                          ? 'All done for this day.'
-                          : '${planner.displayTime(next.startTime)} - ${planner.displayTime(next.endTime)}',
-                    ),
+                    title: Text(next?.title ?? 'All done'),
+                    subtitle: next == null
+                        ? null
+                        : Text(
+                            '${planner.displayTime(next.startTime)} - ${planner.displayTime(next.endTime)}',
+                          ),
                     trailing: const Icon(Icons.chevron_right, size: 20),
                   ),
                 ),
@@ -285,7 +230,7 @@ class _ApkDownloadBanner extends StatelessWidget {
       if (!opened && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not open the APK download link.'),
+            content: Text('Could not open the link.'),
           ),
         );
       }
@@ -293,7 +238,7 @@ class _ApkDownloadBanner extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open the APK download link: $error'),
+            content: const Text('Could not open the link.'),
           ),
         );
       }
@@ -301,34 +246,11 @@ class _ApkDownloadBanner extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.border),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 12,
-      children: [
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'You can download Planova as an APK.',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 4),
-            Text('Install the Android app on your device.'),
-          ],
-        ),
-        ElevatedButton(
-          onPressed: () => _open(context),
-          child: const Text('Download APK'),
-        ),
-      ],
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: TextButton(
+      onPressed: () => _open(context),
+      child: const Text('Download APK'),
     ),
   );
 }

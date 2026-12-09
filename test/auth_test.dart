@@ -124,7 +124,7 @@ void main() {
       await tester.tap(find.text('Plan this day'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Plan your day'), findsOneWidget);
+      expect(find.byTooltip('Scan'), findsOneWidget);
       expect(find.text('Generate plan'), findsOneWidget);
       expect(find.text('Use Gemini'), findsNothing);
       await auth.logout();

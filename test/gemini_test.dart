@@ -65,9 +65,9 @@ void main() {
         },
       );
       final tasks = await generate(service);
-      expect(tasks.map((t) => t.title), ['Email', 'Review notes']);
-      expect(tasks.map((t) => t.id), [8, 7]);
-      expect(tasks.map((t) => t.durationMinutes), [15, 40]);
+      expect(tasks.map((t) => t.title), ['Review notes', 'Email']);
+      expect(tasks.map((t) => t.id), [7, 8]);
+      expect(tasks.map((t) => t.durationMinutes), [40, 15]);
     },
   );
 

@@ -92,6 +92,10 @@ Generation automatically uses the server's configured Gemini key. There is no pr
 
 Only validated task details go to Google's planning API. SMTP credentials and session tokens are not sent to Google. See [Google's key guidance](https://ai.google.dev/gemini-api/docs/api-key#security).
 
+## Scan a schedule
+
+On **Plan this day**, tap the scan icon and take a photo, or choose a JPG, PNG, WebP or PDF (up to 7 MB). Gemini reads the tasks, durations and start time, adds them to the draft, and the plan is generated and saved automatically. The `extract` endpoint of the `planova-api` function (or `/api/extract` on the local server) does the reading, so redeploy the function after updating: `npx supabase functions deploy planova-api`.
+
 ## Feedback and APK download
 
 The **Feedback** page stores a category, recommendation response, and visibility choice with each authenticated submission. Feedback is private unless the user opts in to sharing it; only public submissions appear in Community Feedback. Authors can edit or delete their own entries, and likes are unique per user and entry. Supabase RLS protects the hosted records; the local account API applies the same ownership and visibility rules.

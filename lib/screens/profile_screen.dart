@@ -294,9 +294,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: ListTile(
             leading: const Icon(Icons.local_fire_department_outlined),
             title: Text('${planner.streakCount}-day streak'),
-            subtitle: const Text(
-              'Complete at least one task each day to keep it going.',
-            ),
           ),
         ),
       ],

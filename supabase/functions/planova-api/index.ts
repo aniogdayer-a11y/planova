@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { createIdAllocator } from './entity_ids.ts'
+import { buildExtractRequest, extractMimeTypes, maxExtractBase64, parseExtracted } from './extract.ts'
 import { basicEstimates, generateWithRetry, validEstimates } from './generation.ts'
 
 const cors = (origin: string | null) => ({
@@ -390,6 +391,28 @@ Deno.serve(async (req) => {
       const result = await response.json().catch(() => ({}))
       if (!validEstimates(result, prompt.tasks, focusBudget)) return basicResponse()
       return json({ candidates: result.candidates }, 200, origin)
+    }
+    if (req.method === 'POST' && path === 'extract') {
+      const apiKey = Deno.env.get('GEMINI_API_KEY'); if (!apiKey) return fail('Scanning is not configured.', 503, origin)
+      if (!extractMimeTypes.includes(body?.mime_type) || typeof body?.data !== 'string' || !body.data || body.data.length > maxExtractBase64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.data)) return fail('Choose a JPG, PNG, WebP or PDF under 7 MB.', 400, origin)
+      const model = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash'
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        signal: AbortSignal.timeout(40000), body: JSON.stringify(buildExtractRequest(body.mime_type, body.data)),
+      }).catch(() => null)
+      if (!response?.ok) {
+        console.error('Gemini extract failed', { status: response?.status })
+        return fail('Could not read that file. Try again.', response?.status === 429 ? 429 : 502, origin)
+      }
+      try {
+        const result = await response.json()
+        const text = (result.candidates?.[0]?.content?.parts || []).filter((part: any) => part.thought !== true && typeof part.text === 'string').map((part: any) => part.text).join('')
+        const extracted = parseExtracted(text)
+        if (!extracted.tasks.length) return fail('No tasks found. Try a clearer photo.', 422, origin)
+        return json(extracted, 200, origin)
+      } catch {
+        return fail('Could not read that file. Try again.', 502, origin)
+      }
     }
     return fail('Not found.', 404, origin)
   } catch (error) {
